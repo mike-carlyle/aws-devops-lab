@@ -31,7 +31,7 @@ services:
     #     hardening removed. Not worth it for per-process disk I/O charts. Declined.
     #
     # The ~1.1M denials/day this generated were fixed at source instead, by slowing
-    # apps.plugin from 1s to 5s in netdata.conf (in the netdataconfig volume).
+    # apps.plugin from 1s to 10s in netdata.conf (in the netdataconfig volume).
     #
     # Also corrected: `:ro` on a unix socket is COSMETIC, not a constraint. The mount
     # shows ro but `test -w /var/run/docker.sock` succeeds inside the container —

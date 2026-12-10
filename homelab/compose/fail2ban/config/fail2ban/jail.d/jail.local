@@ -1,3 +1,9 @@
+# Managed by Ansible — do not edit by hand.
+#
+# fail2ban sshd jail with LAN + Tailscale allowlist. Uses iptables-multiport
+# action; the container runs with host network mode + NET_ADMIN so it can
+# manipulate the host firewall directly.
+
 [DEFAULT]
 # Ban for 1 hour after 5 failures within 10 minutes
 bantime  = 1h

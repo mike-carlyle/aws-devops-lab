@@ -6,10 +6,10 @@ services:
     pids_limit: 256
     container_name: adguardhome
     restart: unless-stopped
-    # NOTE: host networking is required for MAC-based client ids (ARP table
-    # visibility), but ufw blocks LAN access to host-bound :53/:80 -- Docker's
-    # published-port DNAT bypasses ufw, host networking does not. Re-enable
-    # network_mode: host only after allowing 53/80 from 192.168.1.0/24 in ufw.
+    # Bridge mode on purpose. Host networking does NOT enable MAC client ids:
+    # AdGuard resolves MAC ids only from its OWN DHCP leases, never ARP (verified
+    # in v0.107.79 source, 2026-10-12). Host mode also put :53/:80 behind ufw,
+    # which cut off Homepage's widget (docker bridge -> host is filtered).
     ports:
       - "53:53/tcp"
       - "53:53/udp"

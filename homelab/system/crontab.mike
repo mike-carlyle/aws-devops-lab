@@ -1,0 +1,25 @@
+# mike's user crontab on mchomeserver (crontab -l). Reference copy, not auto-installed.
+# Restore with: crontab homelab/system/crontab.mike   (after copying scripts to ~/.local/bin)
+0 2 * * * /home/mike/.local/bin/weddingdev-nightly-restart.sh
+# Keep the tailnet-bound compose projects (homepage, open-webui, duplicati,
+# portainer) pinned to the live Tailscale IPv4, and self-heal any container that
+# came up running but with no published ports (added 2026-08-14).
+@reboot /home/mike/.local/bin/sync-tailnet-ip.sh >> $HOME/tailnet-ip-sync.log 2>&1
+*/15 * * * * /home/mike/.local/bin/sync-tailnet-ip.sh >> $HOME/tailnet-ip-sync.log 2>&1
+# weddingdev-app's main command is `sleep infinity` and the dev server is started
+# separately via `docker exec`, so restart:unless-stopped brings the CONTAINER back
+# after a reboot but leaves :3009 dead until 02:00. Reuse the nightly recycle script
+# at boot — it restarts the container, relaunches `next dev` and verifies :3009.
+# (Added 2026-08-28 after the kernel reboot left the whole dev stack down.)
+@reboot sleep 90 && /home/mike/.local/bin/weddingdev-nightly-restart.sh
+
+# Off-box dead-man's-switch (added 2026-09-05 after the 4 Sep power cut).
+# Pings healthchecks.io every 5 min; THEY alert when the pings stop. This is the
+# only monitoring that survives this box dying -- Uptime Kuma runs here and cannot
+# report its own host being gone. Ping URL lives in ~/.config/healthchecks/ (0600).
+*/5 * * * * /home/mike/.local/bin/heartbeat.sh
+45 1 * * * /home/mike/.local/bin/eno1-flap-probe.sh >/dev/null 2>&1
+# Cap Docker BuildKit build cache at 10GB (homelab/scripts/docker-builder-prune.sh, added 2026-10-01)
+30 4 * * * /home/mike/.local/bin/docker-builder-prune.sh
+# Rotate cron-appended logs in $HOME (~/.config/logrotate/home.conf, added 2026-10-10)
+50 3 * * * /usr/sbin/logrotate -s $HOME/.local/state/logrotate.status $HOME/.config/logrotate/home.conf
