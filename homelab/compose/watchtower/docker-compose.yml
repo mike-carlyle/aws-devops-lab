@@ -79,9 +79,12 @@ services:
       # that has since been deleted makes that read fail at WARN level — once an hour, forever, one
       # email each (2026-08-21: family-calendar's cal-backup/cal-mail, 24 mails a day. Root cause
       # fixed by version-tagging those builds; this is the backstop for the next variant).
-      # Update reports still arrive: those are sent off the session report, not the log stream —
-      # which is why the noise mails contained ONLY warning lines and no info lines.
-      - WATCHTOWER_NOTIFICATIONS_LEVEL=error
+      # 2026-12-10: back to info. The claim that update reports still arrive at "error" was WRONG
+      # for this build (nickfedor 1.17): the 2026-12-10 00:55 portainer update logged notify=yes
+      # but no mail was sent, and Mike had received no update mails since. Root cause of the
+      # 08-21 spam (bare build: tags) stays fixed; check for MISSING images if hourly mails return:
+      #   for c in $(docker ps -aq); do i=$(docker inspect -f '{{.Image}}' $c); docker image inspect "$i" >/dev/null 2>&1 || docker inspect -f 'MISSING {{.Name}}' $c; done
+      - WATCHTOWER_NOTIFICATIONS_LEVEL=info
       - WATCHTOWER_NOTIFICATION_EMAIL_FROM=michael.carlyle21@gmail.com
       - WATCHTOWER_NOTIFICATION_EMAIL_TO=michael.carlyle21@gmail.com
       - WATCHTOWER_NOTIFICATION_EMAIL_SERVER=smtp.gmail.com
