@@ -27,9 +27,8 @@ family_calendar_cidr: "172.29.0.0/16"
 # run-script-after hook pushes each backup result to the Kuma "Duplicati Backup" monitor.
 duplicati_cidr: "172.24.0.0/16"
 # wedding-app's bridge (wedding-app_wedding-internal): its backup sidecar pushes to the Kuma
-# "Wedding App Backup" monitor. NOT yet pinned in the wedding-app compose file (pinning means
-# recreating the network = brief stack downtime; do it at the next wedding deploy). Until then,
-# if that network is ever recreated on another range the heartbeat is blocked and Kuma alerts.
+# "Wedding App Backup" monitor. Pinned in the wedding-app repo's docker-compose.yml (2026-12-10);
+# change both together, never one alone.
 # Replaced a hand-added 3001-from-172.16.0.0/12 rule on 2026-12-10 (see docker_cidr note above).
 wedding_cidr: "172.27.0.0/16"
 
