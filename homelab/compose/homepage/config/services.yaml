@@ -104,7 +104,7 @@
 
     - Family Calendar:
         icon: mdi-calendar-heart-#4F8A8B
-        href: https://mchomeserver.tail114033.ts.net:8443
+        href: https://{{HOMEPAGE_VAR_TAILNET_FQDN}}:8443
         description: Household calendar & bills (Next.js) — tailnet only
         server: my-docker
         container: family-calendar-cal-app-1

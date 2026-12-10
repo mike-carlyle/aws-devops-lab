@@ -17,7 +17,7 @@ services:
     # docker.service (09:48:59) and this container (09:49:00) both start BEFORE
     # tailscaled rewrites /etc/resolv.conf for MagicDNS (09:49:08) — so Kuma froze
     # a pre-Tailscale copy and the "Family Calendar" monitor failed every probe
-    # with getaddrinfo ENOTFOUND mchomeserver.tail114033.ts.net until manually
+    # with getaddrinfo ENOTFOUND <host>.<tailnet>.ts.net until manually
     # restarted. Pinning the resolvers here makes resolv.conf independent of that
     # 8-second boot race.
     dns:
