@@ -27,3 +27,36 @@ services:
       - ./data:/app/data
     labels:
       - com.centurylinklabs.watchtower.enable=true
+
+  # Read-only Docker API for the "Minecraft" docker monitor (id 21). Added
+  # 2026-12-10: Kuma used to point at watchtower's POST-enabled socket-proxy
+  # (tcp://172.18.0.2:2375), which any host-network container could also reach =
+  # root on the host. That proxy now only answers watchtower. This one allows GET
+  # on _ping, version, containers/json and containers/Minecraft/json ONLY
+  # (config in ./dockerproxy). Kuma's docker host: tcp://127.0.0.1:2376.
+  # Loopback only; nothing else needs it.
+  kuma-dockerproxy:
+    image: tecnativa/docker-socket-proxy:latest
+    container_name: kuma-dockerproxy
+    restart: unless-stopped
+    mem_limit: 64m
+    memswap_limit: 64m
+    pids_limit: 32
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
+      - /var/lib/haproxy
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DISABLE_IPV6: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./dockerproxy/haproxy.cfg.template:/usr/local/etc/haproxy/haproxy.cfg.template:ro
+    ports:
+      - "127.0.0.1:2376:2375"
+    labels:
+      # Updated by hand like socket-proxy (a custom template must be re-checked
+      # against upstream's on each image bump).
+      - com.centurylinklabs.watchtower.enable=false

@@ -37,14 +37,18 @@ services:
     # shows ro but `test -w /var/run/docker.sock` succeeds inside the container —
     # netdata has full read/write Docker API access. The real hardening available here
     # is to put netdata behind the same socket-proxy pattern already used by homepage
-    # and watchtower (CONTAINERS=1, POST=0, EXEC=0). Not yet done.
+    # and watchtower. DONE 2026-12-10: the raw socket mount is gone; netdata talks to
+    # netdata-dockerproxy (anchored GET-only allowlist, ./dockerproxy) via DOCKER_HOST
+    # (cgroup-name) and go.d/docker.conf `address:` (docker collector).
     environment:
       - NETDATA_HOST_PREFIX=/host
+      - DOCKER_HOST=tcp://netdata-dockerproxy:2375
+    depends_on:
+      - netdata-dockerproxy
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
       - /etc/os-release:/host/etc/os-release:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - netdataconfig:/etc/netdata
       - netdatalib:/var/lib/netdata
       - netdatacache:/var/cache/netdata
@@ -53,6 +57,30 @@ services:
     init: true
     labels:
       - com.centurylinklabs.watchtower.enable=true
+
+  # GET-only Docker API for netdata (2026-12-10). Not published; reachable only on
+  # netdata_default. Hand-updated like the other proxies (custom template).
+  netdata-dockerproxy:
+    image: tecnativa/docker-socket-proxy:latest
+    container_name: netdata-dockerproxy
+    restart: unless-stopped
+    mem_limit: 64m
+    memswap_limit: 64m
+    pids_limit: 32
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
+      - /var/lib/haproxy
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DISABLE_IPV6: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./dockerproxy/haproxy.cfg.template:/usr/local/etc/haproxy/haproxy.cfg.template:ro
+    labels:
+      - com.centurylinklabs.watchtower.enable=false
 
 volumes:
   netdataconfig:

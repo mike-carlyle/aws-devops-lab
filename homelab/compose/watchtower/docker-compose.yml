@@ -24,6 +24,14 @@ services:
       # SWARM, SYSTEM, TASKS, VOLUMES
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      # 2026-12-10: upstream template + a source-IP ACL — ONLY watchtower
+      # (172.18.0.3, pinned below) may use this proxy. Network membership never
+      # isolated it: network_mode:host containers (jellyfin, Minecraft, caddy,
+      # uptime-kuma, fail2ban) could reach 172.18.0.2 and POST /containers/create
+      # = root on the host. Kuma's Minecraft monitor moved to the read-only
+      # kuma-dockerproxy (~/uptime-kuma). On an image bump, diff upstream's
+      # /usr/local/etc/haproxy/haproxy.cfg.template against ./haproxy/ first.
+      - ./haproxy/haproxy.cfg.template:/usr/local/etc/haproxy/haproxy.cfg.template:ro
     networks:
       # STATIC IP (2026-08-28). Uptime Kuma runs network_mode: host, so it cannot
       # resolve this network's DNS names and must address the proxy by IP. Before

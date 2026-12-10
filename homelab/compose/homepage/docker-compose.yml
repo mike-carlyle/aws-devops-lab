@@ -99,10 +99,15 @@ services:
       - TASKS=0
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      # 2026-12-10: anchored allowlist overrides the env flags above (CONTAINERS=1
+      # allowed /containers/*/archive = read any file in any container). See file.
+      - ./dockerproxy/haproxy.cfg.template:/usr/local/etc/haproxy/haproxy.cfg.template:ro
     networks:
       - default
     labels:
-      - com.centurylinklabs.watchtower.enable=true
+      # Hand-updated since 2026-12-10 (custom template must be re-checked against
+      # upstream's on each image bump), same as socket-proxy / kuma-dockerproxy.
+      - com.centurylinklabs.watchtower.enable=false
 
 networks:
   watchtower-api:
