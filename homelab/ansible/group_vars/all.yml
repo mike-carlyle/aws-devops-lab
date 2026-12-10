@@ -26,6 +26,12 @@ family_calendar_cidr: "172.29.0.0/16"
 # Duplicati's bridge, pinned in compose/duplicati/docker-compose.yml for the same reason: its
 # run-script-after hook pushes each backup result to the Kuma "Duplicati Backup" monitor.
 duplicati_cidr: "172.24.0.0/16"
+# wedding-app's bridge (wedding-app_wedding-internal): its backup sidecar pushes to the Kuma
+# "Wedding App Backup" monitor. NOT yet pinned in the wedding-app compose file (pinning means
+# recreating the network = brief stack downtime; do it at the next wedding deploy). Until then,
+# if that network is ever recreated on another range the heartbeat is blocked and Kuma alerts.
+# Replaced a hand-added 3001-from-172.16.0.0/12 rule on 2026-12-10 (see docker_cidr note above).
+wedding_cidr: "172.27.0.0/16"
 
 # SMTP relay used by msmtp for system mail (cron, unattended-upgrades,
 # fail2ban notifications). Credentials come from group_vars/vault.yml.
@@ -64,9 +70,9 @@ ufw_rules:
   - {rule: allow, port: "22", proto: tcp, from_ip: "{{ lan_cidr }}", comment: "SSH LAN"}
   - {rule: allow, port: "22", proto: tcp, from_ip: "{{ tailscale_cidr }}", comment: "SSH Tailscale"}
 
-  # AdGuard DNS — LAN clients resolve through the box.
-  - {rule: allow, port: "53", proto: tcp, from_ip: "{{ lan_cidr }}", comment: "AdGuard DNS TCP"}
-  - {rule: allow, port: "53", proto: udp, from_ip: "{{ lan_cidr }}", comment: "AdGuard DNS UDP"}
+  # AdGuard DNS: no ufw rule. AdGuard runs in bridge mode with Docker-published :53/:80, and
+  # Docker's DNAT bypasses ufw, so a rule here would be a no-op (the 53 rules were removed on the
+  # host after the 2026-10-12 host-mode test was reverted; see compose/adguard).
 
   # Caddy → Netdata (basic auth in front of monitoring UI) — LAN + Tailscale.
   # No explicit proto: matches existing imprecise rule. Tightening to tcp-only
@@ -93,6 +99,7 @@ ufw_rules:
   # host INPUT chain from its bridge address. Without this, a failed or missing backup alerts nobody.
   - {rule: allow, port: "3001", proto: tcp, from_ip: "{{ family_calendar_cidr }}", comment: "Uptime Kuma from the family-calendar bridge (backup heartbeats)"}
   - {rule: allow, port: "3001", proto: tcp, from_ip: "{{ duplicati_cidr }}", comment: "Uptime Kuma from the duplicati bridge (backup heartbeats)"}
+  - {rule: allow, port: "3001", proto: tcp, from_ip: "{{ wedding_cidr }}", comment: "Uptime Kuma from the wedding-app bridge (backup heartbeats)"}
 
   # Minecraft Bedrock — Tailscale only. Since 1.26.52 (2026-10-01) the server
   # only speaks NetherNet: TCP signalling on server-port 19132, then gameplay
