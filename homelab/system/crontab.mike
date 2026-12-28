@@ -23,3 +23,5 @@
 30 4 * * * /home/mike/.local/bin/docker-builder-prune.sh
 # Rotate cron-appended logs in $HOME (~/.config/logrotate/home.conf, added 2026-10-10)
 50 3 * * * /usr/sbin/logrotate -s $HOME/.local/state/logrotate.status $HOME/.config/logrotate/home.conf
+# Weekly email listing out-of-date images Watchtower skips (homelab/scripts/image-update-check.py, added 2026-12-28)
+15 8 * * 1 /home/mike/.local/bin/image-update-check.py

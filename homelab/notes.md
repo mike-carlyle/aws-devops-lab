@@ -354,6 +354,12 @@ Nothing on this host ever trimmed Docker's BuildKit build cache. Every deploy of
 
 `homelab/scripts/docker-builder-prune.sh` now runs daily from cron and trims the cache, oldest first, down to 10 GB. The most recent layers survive, so the next rebuild is still fast. Setting `builder.gc` in `/etc/docker/daemon.json` would also have worked, but only after a Docker daemon restart. The cron job needs neither root nor a restart.
 
+### Hearing about the images Watchtower skips
+
+Watchtower runs with `--label-enable`, so the databases, the socket proxies, Minecraft, Duplicati and the dev stack are left alone. That is deliberate for most of them, but it also meant nothing said when they fell behind, and a round of manual updates on 28 December found several that had. Watchtower's monitor-only mode was no answer: it had already emailed every hour about the same image in July.
+
+`homelab/scripts/image-update-check.py` now runs every Monday from cron. It compares the digest each skipped container is running with the one its registry serves, and sends one email if anything is out of date or could not be checked. It never pulls or restarts anything. A pinned tag such as `postgres:17.12-bookworm` would never show 17.13, so pinned tags are compared with the moving tag of the same line (`postgres:17-bookworm`). Images built on this host are not looked up, so their names never go to Docker Hub.
+
 -----
 
 ## What I learned
